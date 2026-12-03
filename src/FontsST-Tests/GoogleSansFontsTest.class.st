@@ -161,13 +161,21 @@ GoogleSansFontsTest >> testGlyphsOfTheSampleCharacters [
 				        weight: style first
 				        slant: (style second = 1 ifTrue: [ LogicalFont slantItalic ] ifFalse: [ 0 ]).
 			missing := (self formOf: (String with: self missingCharacter) font: font) bits.
-			self assert: (font face ffiGetCharIndex: self missingCharacter asInteger) equals: 0.
+			self
+				assert: (font face ffiGetCharIndex: self missingCharacter asInteger) = 0
+				description: [ font printString , ' has a glyph for U+E100' ].
 			GoogleSansFonts sampleCharacters do: [ :character |
-				| bits |
-				self deny: (font face ffiGetCharIndex: character asInteger) equals: 0.
+				| bits where |
+				where := [ font printString , ' (' , name , ' ' , style printString , ' of ' , font face printString , ') U+'
+				         , (character asInteger printStringBase: 16) ].
+				self
+					deny: (font face ffiGetCharIndex: character asInteger) = 0
+					description: [ where value , ': no glyph' ].
 				bits := (self formOf: (String with: character) font: font) bits.
-				self deny: bits equals: missing.
-				self assert: (bits anySatisfy: [ :pixel | (pixel bitAnd: 16rFFFFFF) ~= 16rFFFFFF ]) ] ] ]
+				self deny: bits = missing description: [ where value , ': drawn as the missing glyph' ].
+				self
+					assert: (bits anySatisfy: [ :pixel | (pixel bitAnd: 16rFFFFFF) ~= 16rFFFFFF ])
+					description: [ where value , ': drawn blank' ] ] ] ]
 ]
 
 { #category : 'tests' }
