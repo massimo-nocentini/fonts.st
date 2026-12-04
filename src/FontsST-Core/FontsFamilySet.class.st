@@ -58,12 +58,23 @@ FontsFamilySet class >> inUse [
 
 { #category : 'installing' }
 FontsFamilySet class >> install [
-	"Put my faces into the FreeType font provider, with the other embedded fonts of the image, and answer whether my families are there; the provider keeps the bytes of my faces, not copies of them (FontsEmbeddedFace class>>#shareContents). Loading my package does that already when FreeType is on"
+	"Put my faces into the FreeType font provider, with the other embedded fonts of the image, and answer whether my families are there; the provider keeps the bytes of my faces, not copies of them (FontsEmbeddedFace class>>#shareContents), and my faces keep their FreeType faces (keepFreeTypeFaces). Loading my package does that already when FreeType is on"
 
 	self isFreeTypeAvailable ifFalse: [ ^ false ].
 	FreeTypeFontProvider current updateEmbeddedFreeTypeFonts.
 	self faces do: [ :each | each shareContents ].
+	self keepFreeTypeFaces.
 	^ self isInstalled
+]
+
+{ #category : 'installing' }
+FontsFamilySet class >> keepFreeTypeFaces [
+	"Make each of my faces keep its FreeType face (FontsEmbeddedFace class>>#keepFreeTypeFace), once. Before, two full garbage collections: the first finalizes the faces of my bytes that nothing refers to, the second reclaims them, so that the face kept is not one of them"
+
+	(self faces allSatisfy: [ :each | each freeTypeFace notNil ]) ifTrue: [ ^ self ].
+	Smalltalk garbageCollect.
+	Smalltalk garbageCollect.
+	self faces do: [ :each | each keepFreeTypeFace ]
 ]
 
 { #category : 'testing' }

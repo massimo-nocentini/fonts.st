@@ -4,12 +4,15 @@ I describe a font file that the image embeds, for FreeType to draw: one face (Re
 As any `EmbeddedFreeTypeFontDescription`, each of my subclasses is put into the FreeType font provider whenever Pharo updates its embedded fonts, at every startup of the image too (`FreeTypeSettings class>>#updateFreeType`): the faces survive a save and a restart with no file outside the image, on any VM that has FreeType, the web VMs too. A subclass registers itself when its package is loaded (`register`).
 
 I keep the bytes of the file once they are decompressed (`fontContents`), so that a startup does not decompress them again: the provider then only compares them with those it has. The provider keeps a copy of them (a `FreeTypeEmbeddedFileInfo`), which `shareContents` replaces by mine, so that the image holds them once.
+
+I keep the `FreeTypeFace` of my file too (`keepFreeTypeFace`), so that it never becomes garbage. Pharo shares one face between all the fonts of the same bytes: `FreeTypeFace class>>#fromBytes:index:` answers any instance with those bytes that `allInstancesDo:` finds, a face whose fonts are gone too. When a garbage collection has just found such a face unreachable, its finalizers (`FFIExternalResourceManager`, ephemerons) are about to run: they still run once the face is handed to a new font, and close its FreeType face and free the memory of its bytes under that font, which then finds no glyph (or reads freed memory). A face that something refers to is never finalized: the fonts of my file always get a live one.
 "
 Class {
 	#name : 'FontsEmbeddedFace',
 	#superclass : 'EmbeddedFreeTypeFontDescription',
 	#classInstVars : [
-		'contents'
+		'contents',
+		'freeTypeFace'
 	],
 	#category : 'FontsST-Core',
 	#package : 'FontsST-Core'
@@ -45,6 +48,20 @@ FontsEmbeddedFace class >> fontContents [
 	"The bytes of my file, which the font provider of FreeType reads (and copies into the memory of FreeType)"
 
 	^ contents ifNil: [ contents := self decompressedContents ]
+]
+
+{ #category : 'accessing' }
+FontsEmbeddedFace class >> freeTypeFace [
+	"The FreeType face of my file that I keep, or nil"
+
+	^ freeTypeFace
+]
+
+{ #category : 'registering' }
+FontsEmbeddedFace class >> keepFreeTypeFace [
+	"Keep the FreeType face of my file: the one that FreeType fonts of my bytes share (see my comment). Answer it"
+
+	^ freeTypeFace ifNil: [ freeTypeFace := FreeTypeFace fromBytes: self fontContents index: 0 ]
 ]
 
 { #category : 'accessing' }
@@ -104,7 +121,7 @@ FontsEmbeddedFace class >> shareContents [
 
 { #category : 'registering' }
 FontsEmbeddedFace class >> reset [
-	"Forget the bytes that I decompressed"
+	"Forget the bytes that I decompressed (not my FreeType face: the bytes decompressed again are equal to its own, and dropping it would let it be finalized under the fonts that share it)"
 
 	contents := nil
 ]

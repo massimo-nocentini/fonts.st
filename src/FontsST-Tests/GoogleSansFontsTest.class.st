@@ -200,6 +200,35 @@ GoogleSansFontsTest >> testInstallSurvivesAnUpdate [
 ]
 
 { #category : 'tests' }
+GoogleSansFontsTest >> testKeptFacesOutliveTheirFonts [
+	"The race that FontsEmbeddedFace keeps its FreeType face against: the fonts of a face are gone, a garbage collection runs above the priority of the finalizers, and a new font of the same bytes comes before they run. The new font gets the face kept, which nothing finalizes: it still has its glyphs once the finalizers have run"
+
+	| done faces |
+	self skipWithoutFreeType.
+	GoogleSansFonts install.
+	faces := Dictionary new.
+	done := Semaphore new.
+	GoogleSansFonts faces do: [ :each | self assert: each freeTypeFace notNil ].
+	LogicalFont allInstancesDo: [ :each | each clearRealFont ].
+	[
+	Smalltalk garbageCollect.
+	GoogleSansFonts faces do: [ :each |
+		faces at: each put: ((FreeTypeFace fromBytes: each fontContents index: 0)
+				 validate;
+				 yourself) ].
+	[
+	(Delay forMilliseconds: 100) wait.
+	done signal ] forkAt: Processor userSchedulingPriority ] forkAt: Processor timingPriority - 1.
+	done wait.
+	faces keysAndValuesDo: [ :class :face |
+		self assert: face identicalTo: class freeTypeFace.
+		"(as the finalizers left it: validating it again would recreate a face that they closed)"
+		self
+			deny: (face ffiGetCharIndex: 16r3BB) = 0
+			description: [ class name , ': no glyph for U+3BB once the finalizers have run' ] ]
+]
+
+{ #category : 'tests' }
 GoogleSansFontsTest >> testMergedGlyphsHaveTheCapHeight [
 	"The capitals of Noto (Cyrillic, Greek) are as tall as those of the Google fonts, on the same baseline"
 
