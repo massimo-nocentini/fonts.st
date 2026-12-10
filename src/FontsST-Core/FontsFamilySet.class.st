@@ -30,10 +30,32 @@ FontsFamilySet class >> allSets [
 ]
 
 { #category : 'accessing' }
+FontsFamilySet class >> boldFont: aNumber [
+	"A bold LogicalFont of my UI family at aNumber points, installing my faces first when needed"
+
+	^ self font: aNumber weight: LogicalFont weightBold slant: 0
+]
+
+{ #category : 'accessing' }
+FontsFamilySet class >> boldItalicFont: aNumber [
+	"A bold italic LogicalFont of my UI family at aNumber points, installing my faces first when needed"
+
+	^ self font: aNumber weight: LogicalFont weightBold slant: LogicalFont slantItalic
+]
+
+{ #category : 'accessing' }
 FontsFamilySet class >> codeFamilyName [
 	"The family of the code font"
 
 	^ self subclassResponsibility
+]
+
+{ #category : 'accessing' }
+FontsFamilySet class >> codeFont: aNumber [
+	"A LogicalFont of my code family at aNumber points, installing my faces first when needed"
+
+	self isInstalled ifFalse: [ self install ].
+	^ LogicalFont familyName: self codeFamilyName pointSize: aNumber
 ]
 
 { #category : 'accessing' }
@@ -47,6 +69,34 @@ FontsFamilySet class >> faces [
 FontsFamilySet class >> familyNames [
 
 	^ { self uiFamilyName. self codeFamilyName }
+]
+
+{ #category : 'accessing' }
+FontsFamilySet class >> font: aNumber [
+	"A regular LogicalFont of my UI family at aNumber points, installing my faces first when needed"
+
+	self isInstalled ifFalse: [ self install ].
+	^ LogicalFont familyName: self uiFamilyName pointSize: aNumber
+]
+
+{ #category : 'accessing' }
+FontsFamilySet class >> font: aNumber weight: weight slant: slant [
+	"A LogicalFont of my UI family at aNumber points, weight and slant, installing my faces first when needed"
+
+	self isInstalled ifFalse: [ self install ].
+	^ LogicalFont
+		  familyName: self uiFamilyName
+		  pointSize: aNumber
+		  stretchValue: LogicalFont stretchRegular
+		  weightValue: weight
+		  slantValue: slant
+]
+
+{ #category : 'accessing' }
+FontsFamilySet class >> italicFont: aNumber [
+	"An italic LogicalFont of my UI family at aNumber points, installing my faces first when needed"
+
+	^ self font: aNumber weight: LogicalFont weightRegular slant: LogicalFont slantItalic
 ]
 
 { #category : 'accessing' }

@@ -3,16 +3,19 @@ I load fonts.st, fonts that Pharo 12 to 15 embed and draw with FreeType, family 
 
 - group `Core`: `FontsST-Core`, the embedding of font files into the image (`FontsEmbeddedFace`) and the facade of a set of families (`FontsFamilySet`): install its faces, make them the standard fonts of the UI and the code font, restore Pharo's;
 - group `GoogleSans`: `Core` and `FontsST-GoogleSans`, `GoogleSansFonts`: Google Sans Flex and Google Sans Code with the glyphs of Noto fonts that they lack (Greek, Cyrillic, arrows, mathematical and technical symbols), a Modified Version under the SIL Open Font License 1.1 that keeps their names (the name table records the modification);
-- group `Tests`: `FontsST-Tests`;
+- group `Noto`: `Core` and `FontsST-Noto`, `NotoFonts` and the per-family sets (`NotoSansFonts`, `NotoSerifFonts`, `NotoSansMonoFonts`, `NotoSansDisplayFonts`, `NotoSansSymbolsFonts`), each in its own tag: static instances of Noto Sans, Noto Serif, Noto Sans Mono (with 10-degree slanted oblique italics), Noto Sans Display and Noto Sans Symbols with their full native glyph coverage, under the SIL Open Font License 1.1;
+- group `Tests`: `FontsST-Tests` (for `GoogleSans`);
+- group `NotoTests`: `FontsST-Noto-Tests` (for `Noto`);
+- group `All`: `GoogleSans`, `Noto`, `Tests` and `NotoTests`;
 - group `default`: `GoogleSans` and `Tests`.
 
-Loading changes no font of the UI: `GoogleSansFonts useAsDefault` does.
+Loading changes no font of the UI: `GoogleSansFonts useAsDefault` or `NotoSansFonts useAsDefault` (or `NotoSerifFonts useAsDefault`, `NotoSansDisplayFonts useAsDefault`, `NotoSansMonoFonts useAsCodeFont`) does.
 
 ```smalltalk
 Metacello new
 	baseline: 'FontsST';
 	repository: 'github://massimo-nocentini/fonts.st:master/src';
-	load
+	load: 'Noto'
 ```
 
 `repository: 'tonel:///path/to/fonts.st/src'` loads a local clone.
@@ -35,11 +38,19 @@ BaselineOfFontsST >> baseline: spec [
 				spec
 					requires: #( 'FontsST-Core' );
 					postLoadDoIt: #fontsPostLoad ];
-			package: 'FontsST-Tests' with: [ spec requires: #( 'FontsST-GoogleSans' ) ].
+			package: 'FontsST-Noto' with: [
+				spec
+					requires: #( 'FontsST-Core' );
+					postLoadDoIt: #fontsPostLoad ];
+			package: 'FontsST-Tests' with: [ spec requires: #( 'FontsST-GoogleSans' ) ];
+			package: 'FontsST-Noto-Tests' with: [ spec requires: #( 'FontsST-Noto' ) ].
 		spec
 			group: 'Core' with: #( 'FontsST-Core' );
 			group: 'GoogleSans' with: #( 'Core' 'FontsST-GoogleSans' );
+			group: 'Noto' with: #( 'Core' 'FontsST-Noto' );
 			group: 'Tests' with: #( 'FontsST-Tests' );
+			group: 'NotoTests' with: #( 'FontsST-Noto-Tests' );
+			group: 'All' with: #( 'GoogleSans' 'Noto' 'Tests' 'NotoTests' );
 			group: 'default' with: #( 'GoogleSans' 'Tests' ) ]
 ]
 

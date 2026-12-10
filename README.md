@@ -13,7 +13,30 @@ GoogleSansFonts useAsDefault.         "the UI in Google Sans Flex, code in Googl
 FontsFamilySet restorePharoDefaults.  "Source Sans Pro and Source Code Pro, as in the stock images"
 ```
 
-`repository: 'tonel:///path/to/fonts.st/src'` loads a local clone.  (The
+To load the five Noto families (`FontsST-Noto`, group `Noto`, with one package tag per family):
+
+```smalltalk
+Metacello new
+	baseline: 'FontsST';
+	repository: 'github://massimo-nocentini/fonts.st:master/src';
+	load: 'Noto'.
+
+NotoFonts install.                    "install all five Noto families into FreeType"
+NotoSansFonts useAsDefault.           "UI in Noto Sans, code in Noto Sans Mono"
+NotoSerifFonts useAsDefault.          "UI in Noto Serif, code in Noto Sans Mono"
+NotoSansDisplayFonts useAsDefault.    "UI in Noto Sans Display, code in Noto Sans Mono"
+NotoSansMonoFonts useAsCodeFont.      "code in Noto Sans Mono (keep current UI font)"
+NotoSansDisplayFonts useAsWindowTitleFont.
+
+"Direct LogicalFont access (installs into FreeType when needed):"
+NotoFonts notoSans: 12.
+NotoFonts notoSerif: 12.
+NotoFonts notoSansMono: 10.
+NotoFonts notoSansDisplay: 14.
+NotoFonts notoSansSymbols: 12.
+```
+
+`load: 'All'` loads both `GoogleSans` and `Noto` with their test suites (`FontsST-Tests` and `FontsST-Noto-Tests`). `repository: 'tonel:///path/to/fonts.st/src'` loads a local clone.  (The
 baseline is `BaselineOfFontsST`, and the packages `FontsST-*`: Pharo 15 has a
 `BaselineOfFonts` and packages `Fonts-*` of its own.)
 
@@ -22,6 +45,7 @@ baseline is `BaselineOfFontsST`, and the packages `FontsST-*`: Pharo 15 has a
 | Set | Families | Faces | Made from | Licence |
 |:---|:---|:---|:---|:---|
 | `GoogleSansFonts` (group `GoogleSans`) | Google Sans Flex (UI), Google Sans Code (code) | Regular, Bold, Italic, Bold Italic of each | Google Sans Flex and Google Sans Code, with glyphs of Noto Sans, Noto Sans Mono, Noto Sans Symbols, Noto Sans Math and Noto Sans Symbols 2 | SIL Open Font License 1.1 ([OFL.txt](OFL.txt)) |
+| `NotoFonts` / `NotoSansFonts`, `NotoSerifFonts`, `NotoSansMonoFonts`, `NotoSansDisplayFonts`, `NotoSansSymbolsFonts` (group `Noto`, package `FontsST-Noto` with one tag per family) | Noto Sans, Noto Serif, Noto Sans Mono, Noto Sans Display, Noto Sans Symbols | Regular, Bold, Italic, Bold Italic of Noto Sans, Noto Serif, Noto Sans Mono (10° slanted oblique italic) and Noto Sans Display; Regular and Bold of Noto Sans Symbols (18 faces) | Variable TTFs of Noto Sans, Noto Serif, Noto Sans Mono, Noto Sans Display and Noto Sans Symbols from google/fonts, keeping their full native glyph coverage | SIL Open Font License 1.1 ([OFL.txt](OFL.txt)) |
 
 ### Google Sans Flex and Google Sans Code, with Noto glyphs
 
@@ -77,26 +101,55 @@ the bold faces.  In the italic faces the upright Noto glyphs are slanted by
 and kept within the extent of the font's own glyphs (OS/2 usWin*); in the
 code font a glyph wider than 90% of the cell is made smaller and centred.
 
+### Noto Sans, Noto Serif, Noto Sans Mono, Noto Sans Display and Noto Sans Symbols
+
+Package `FontsST-Noto` (group `Noto`) embeds static instances of five variable
+Noto families from the same pinned `google/fonts` commit, organized into one
+package tag per family (`NotoSans`, `NotoSerif`, `NotoSansMono`,
+`NotoSansDisplay`, `NotoSansSymbols`) with an umbrella facade `NotoFonts` at
+the package root:
+
+- **Noto Sans** (`NotoSansFonts`, tag `NotoSans`): Regular, Bold, Italic and Bold
+  Italic at `wdth` 100 and `wght` 400 / 700, keeping full native glyph coverage.
+- **Noto Serif** (`NotoSerifFonts`, tag `NotoSerif`): Regular, Bold, Italic and
+  Bold Italic at `wdth` 100 and `wght` 400 / 700.
+- **Noto Sans Mono** (`NotoSansMonoFonts`, tag `NotoSansMono`): Regular and Bold
+  at `wdth` 100 and `wght` 400 / 700, plus Italic and Bold Italic slanted by 10°
+  about half the x-height (since Noto Sans Mono has no native italic) while
+  preserving fixed-pitch advances.
+- **Noto Sans Display** (`NotoSansDisplayFonts`, tag `NotoSansDisplay`): Regular,
+  Bold, Italic and Bold Italic at `wdth` 100 and `wght` 400 / 700.
+- **Noto Sans Symbols** (`NotoSansSymbolsFonts`, tag `NotoSansSymbols`): Regular
+  and Bold at `wght` 400 / 700 (no italic).
+
+None of the five Noto sources declares a Reserved Font Name under the OFL 1.1,
+so the static faces keep their family names and record the static instantiation
+(and oblique slant for Noto Sans Mono Italic / Bold Italic) in their name
+tables (`nameID` 3, 5, 10) alongside the original copyright, trademark and OFL
+fields.
+
 ## Building the fonts again
 
 The fonts are not in the repository as files: the classes of
-`src/FontsST-GoogleSans` hold them, gzipped and in Base64, generated from the
-files that `build.py` writes.
+`src/FontsST-GoogleSans` and `src/FontsST-Noto` hold them, gzipped and in Base64,
+generated from the files that each `build.py` writes.
 
 ```sh
-tools/google-sans/regenerate.sh /some/work/dir          # build, check SHA256SUMS, write the classes
+tools/google-sans/regenerate.sh /some/work/dir                # build, check SHA256SUMS, write the classes
 tools/google-sans/regenerate.sh /some/work/dir --write-sums   # after a change of build.py
+
+tools/noto/regenerate.sh /some/work/dir                       # build, check SHA256SUMS, write the classes
+tools/noto/regenerate.sh /some/work/dir --write-sums          # after a change of build.py
 ```
 
 `build.py` downloads its sources from google/fonts at a fixed commit, each
 into a directory of its own, checks each against its SHA256 before reading
 it, and never runs anything from them (run it with `python3 -I`).  It needs
-fontTools; 4.46.0 wrote `tools/google-sans/SHA256SUMS` (another version may
-write other bytes).  Its checks: every character of its list `MUST` in every
-face, every glyph added in the cmap, fewer than 65535 glyphs, the names (and
-the version string that records the modification), one
-advance for every glyph of the code font, no glyph beyond the extent of the
-font.
+fontTools; 4.46.0 wrote `tools/google-sans/SHA256SUMS` and `tools/noto/SHA256SUMS`
+(another version may write other bytes).  Its checks: every character of its list
+`MUST` in every face, every glyph added in the cmap, fewer than 65535 glyphs,
+the names (and the version string that records the modification), monospace
+advances for the code fonts, and no added glyph beyond the extent of the font.
 
 ## In the image
 
@@ -113,8 +166,10 @@ font.
 - `FontsFamilySet` (`FontsST-Core`): `install`, `isInstalled`,
   `useAsDefault` (every standard font at the point size of the stock images:
   10, the window titles 11, the balloons and halos 9), `isDefault`,
-  `FontsFamilySet inUse`, `FontsFamilySet restorePharoDefaults`,
-  `FontsFamilySet allSets`, `FontsFamilySet named: 'Google Sans Flex'`.  All of it
+  `font:`, `boldFont:`, `italicFont:`, `boldItalicFont:`, `codeFont:`,
+  `font:weight:slant:`, `FontsFamilySet inUse`,
+  `FontsFamilySet restorePharoDefaults`, `FontsFamilySet allSets`,
+  `FontsFamilySet named: 'Google Sans Flex'`.  All of it
   needs FreeType: without it (a VM without FreeType, or bitmap fonts),
   `useAsDefault` signals an error.
 - `GoogleSansFontsTest` (`FontsST-Tests`, 11 tests): the files are intact, both families
@@ -122,13 +177,17 @@ font.
   bytes, the standard fonts set and
   restored, the code font monospaced, the glyphs added drawn (not as the box of
   a missing glyph) and as tall as the Latin capitals.
+- `NotoFontsTest` (`FontsST-Noto-Tests`, 11 tests): all 18 embedded files are intact,
+  all five families have their non-simulated styles, the direct font accessors
+  and standard font setters work, Noto Sans Mono is monospaced across all four
+  styles, and native sample glyphs render cleanly.
 
 ## Adding a family
 
 1. A directory `tools/<family>/` with what builds the font files from pinned
    sources (URL and SHA256 of each), and the SHA256 of the files built.
 2. A package `src/FontsST-<Family>` (and its `package.st`), with the classes of
-   the faces written by `tools/embed.py` (`--package`, `--family`,
+   the faces written by `tools/embed.py` (`--package`, optional `--tag`, `--family`,
    `--generator`, `CLASS=FILE`...), and a subclass of `FontsFamilySet` that
    answers `uiFamilyName`, `codeFamilyName` and `faces`.
 3. In `BaselineOfFontsST`: the package (requiring `FontsST-Core`, with the
@@ -140,7 +199,7 @@ font.
 The Smalltalk code and the tools: MIT ([LICENSE](LICENSE)).  The fonts, the
 classes that embed them included: SIL Open Font License 1.1
 ([OFL.txt](OFL.txt)), with the copyright notices of Google Sans Flex, Google
-Sans Code and the Noto fonts.  “Google”, “Google Sans” and “Google Sans
-Code” are trademarks of Google LLC (the trademark notices of the fonts, nameID
-7, are kept); the faces here are modified by fonts.st, not by Google, and
-their name tables say so.
+Sans Code and the Noto fonts (including Noto Sans Display).  “Google”, “Google
+Sans”, “Google Sans Code” and “Noto” are trademarks of Google LLC (the trademark
+notices of the fonts, nameID 7, are kept); the faces here are modified by
+fonts.st, not by Google, and their name tables say so.
