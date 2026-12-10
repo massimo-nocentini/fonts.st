@@ -9,8 +9,13 @@ Metacello new
 	repository: 'github://massimo-nocentini/fonts.st:master/src';
 	load.
 
-GoogleSansFonts useAsDefault.         "the UI in Google Sans Flex, code in Google Sans Code"
-FontsFamilySet restorePharoDefaults.  "Source Sans Pro and Source Code Pro, as in the stock images"
+GoogleSansFonts useAsDefault.           "the UI in Google Sans Flex, code in Google Sans Code"
+GoogleSans useAsDefault.                "the UI in Google Sans, code in Google Sans Code"
+GoogleSansCodeFonts useAsCodeFont.      "code in Google Sans Code (keep current UI font)"
+GoogleSansFonts googleSans: 12.         "direct LogicalFont of Google Sans 12 pt"
+GoogleSansFonts googleSansFlex: 12.     "direct LogicalFont of Google Sans Flex 12 pt"
+GoogleSansFonts googleSansCode: 10.     "direct LogicalFont of Google Sans Code 10 pt"
+FontsFamilySet restorePharoDefaults.    "Source Sans Pro and Source Code Pro, as in the stock images"
 ```
 
 To load the five Noto families (`FontsST-Noto`, group `Noto`, with one package tag per family):
@@ -44,7 +49,7 @@ baseline is `BaselineOfFontsST`, and the packages `FontsST-*`: Pharo 15 has a
 
 | Set | Families | Faces | Made from | Licence |
 |:---|:---|:---|:---|:---|
-| `GoogleSansFonts` (group `GoogleSans`) | Google Sans Flex (UI), Google Sans Code (code) | Regular, Bold, Italic, Bold Italic of each | Google Sans Flex and Google Sans Code, with glyphs of Noto Sans, Noto Sans Mono, Noto Sans Symbols, Noto Sans Math and Noto Sans Symbols 2 | SIL Open Font License 1.1 ([OFL.txt](OFL.txt)) |
+| `GoogleSansFonts`, `GoogleSans`, `GoogleSansCodeFonts` (group `GoogleSans`, package `FontsST-GoogleSans` with one tag per family) | Google Sans Flex (UI), Google Sans (UI), Google Sans Code (code) | Regular, Bold, Italic, Bold Italic of each (12 faces) | Google Sans Flex and Google Sans Code (with Noto glyphs added), plus Google Sans (pure static instances at opsz 18, GRAD 0, wght 400/700, keeping full native glyph coverage) | SIL Open Font License 1.1 ([OFL.txt](OFL.txt)) |
 | `NotoFonts` / `NotoSansFonts`, `NotoSerifFonts`, `NotoSansMonoFonts`, `NotoSansDisplayFonts`, `NotoSansSymbolsFonts` (group `Noto`, package `FontsST-Noto` with one tag per family) | Noto Sans, Noto Serif, Noto Sans Mono, Noto Sans Display, Noto Sans Symbols | Regular, Bold, Italic, Bold Italic of Noto Sans, Noto Serif, Noto Sans Mono (10° slanted oblique italic) and Noto Sans Display; Regular and Bold of Noto Sans Symbols (18 faces) | Variable TTFs of Noto Sans, Noto Serif, Noto Sans Mono, Noto Sans Display and Noto Sans Symbols from google/fonts, keeping their full native glyph coverage | SIL Open Font License 1.1 ([OFL.txt](OFL.txt)) |
 
 ### Google Sans Flex and Google Sans Code, with Noto glyphs
@@ -77,6 +82,11 @@ of one family and style.
   italic (its two files).  Glyphs added from Noto Sans Mono, Noto Sans
   Symbols, Noto Sans Math and Noto Sans Symbols 2, each one cell wide (1200
   units, as every glyph of Google Sans Code): monospaced throughout.
+- **Google Sans** (`GoogleSans`, tag `GoogleSans`): pure static instances of
+  `GoogleSans[GRAD,opsz,wght].ttf` and `GoogleSans-Italic[GRAD,opsz,wght].ttf`
+  at `opsz` 18, `GRAD` 0 and `wght` 400 / 700 (Regular, Bold, Italic, Bold
+  Italic), keeping their full native glyph coverage (Latin, Greek, Cyrillic,
+  arrows, mathematical operators, check marks, and pan-script coverage).
 
 What is added, when the Google font lacks it: Latin-1, Latin Extended-A and
 -B, Latin Extended Additional, the spacing modifier letters, Greek and
@@ -172,11 +182,11 @@ advances for the code fonts, and no added glyph beyond the extent of the font.
   `FontsFamilySet named: 'Google Sans Flex'`.  All of it
   needs FreeType: without it (a VM without FreeType, or bitmap fonts),
   `useAsDefault` signals an error.
-- `GoogleSansFontsTest` (`FontsST-Tests`, 11 tests): the files are intact, both families
-  are there with their four faces (none simulated), the provider shares their
-  bytes, the standard fonts set and
-  restored, the code font monospaced, the glyphs added drawn (not as the box of
-  a missing glyph) and as tall as the Latin capitals.
+- `GoogleSansFontsTest` (`FontsST-Tests`, 12 tests): the files are intact, all three
+  families (Google Sans Flex, Google Sans Code and Google Sans) are there with their
+  four faces (none simulated), the provider shares their bytes, the standard fonts
+  and direct font accessors work, the code font is monospaced, and the native and
+  merged glyphs draw cleanly.
 - `NotoFontsTest` (`FontsST-Noto-Tests`, 11 tests): all 18 embedded files are intact,
   all five families have their non-simulated styles, the direct font accessors
   and standard font setters work, Noto Sans Mono is monospaced across all four

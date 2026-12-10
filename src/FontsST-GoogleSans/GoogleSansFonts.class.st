@@ -1,21 +1,57 @@
 "
-I am Google Sans Flex, for the UI, and Google Sans Code, for code, with the glyphs of Noto fonts that they lack (see `FontsFamilySet`):
+I am Google Sans Flex, for the UI, and Google Sans Code, for code, with the glyphs of Noto fonts that they lack (see `FontsFamilySet`), and the umbrella facade for the three Google Sans families in `FontsST-GoogleSans` (`GoogleSansFlex`, `GoogleSansCode` and `GoogleSans`, each in its own package tag):
 
 ```smalltalk
-GoogleSansFonts useAsDefault.
+GoogleSansFonts useAsDefault.           ""UI in Google Sans Flex, code in Google Sans Code""
+GoogleSansFonts useGoogleSansAsDefault. ""UI in Google Sans, code in Google Sans Code""
+GoogleSans useAsDefault.                ""same as above""
+GoogleSansCodeFonts useAsCodeFont.      ""code in Google Sans Code (keep current UI font)""
+GoogleSansFonts installAll.             ""install all three Google Sans families into FreeType""
+
+""Direct LogicalFont access (installs into FreeType if needed):""
+GoogleSansFonts googleSans: 12.
+GoogleSansFonts googleSansFlex: 12.
+GoogleSansFonts googleSansCode: 10.
+
 FontsFamilySet restorePharoDefaults.
 ```
 
-My faces are static instances of the variable fonts of google/fonts, in Regular, Bold, Italic and Bold Italic: Google Sans Flex at opsz 12, wdth 100, ROND 0, and Google Sans Code; each with the glyphs that it lacks (Greek, Cyrillic, arrows, mathematical operators, technical and geometric symbols, dingbats...) taken from Noto Sans, Noto Sans Mono (for the code font), Noto Sans Symbols, Noto Sans Math and Noto Sans Symbols 2. They are a Modified Version of those fonts under the SIL Open Font License 1.1. Neither Google font declares a Reserved Font Name, so they keep their family names, which identify them; their name table records the modification (the version string says ""with Noto glyphs added (fonts.st)"", the description what was added and from where) with the copyright notices of every source. `tools/google-sans/build.py` builds the 8 files from the fonts of google/fonts at a fixed commit, and `tools/embed.py` my faces from them (see the README of fonts.st, and its OFL.txt).
+My faces are static instances of the variable fonts of google/fonts, in Regular, Bold, Italic and Bold Italic: Google Sans Flex at opsz 12, wdth 100, ROND 0, and Google Sans Code; each with the glyphs that it lacks (Greek, Cyrillic, arrows, mathematical operators, technical and geometric symbols, dingbats...) taken from Noto Sans, Noto Sans Mono (for the code font), Noto Sans Symbols, Noto Sans Math and Noto Sans Symbols 2. They are a Modified Version of those fonts under the SIL Open Font License 1.1. None of the Google fonts declares a Reserved Font Name, so they keep their family names, which identify them; their name table records the modification with the copyright notices of every source. `tools/google-sans/build.py` builds the 12 files from the fonts of google/fonts at a fixed commit, and `tools/embed.py` the faces from them (see the README of fonts.st, and its OFL.txt).
 
-`sampleCharacters` are characters that the original Google fonts lack and that my faces draw.
+`sampleCharacters` are characters that the original Google Sans Flex and Google Sans Code lack and that my faces draw.
 "
 Class {
 	#name : 'GoogleSansFonts',
 	#superclass : 'FontsFamilySet',
-	#category : 'FontsST-GoogleSans',
-	#package : 'FontsST-GoogleSans'
+	#category : 'FontsST-GoogleSans-GoogleSansFlex',
+	#package : 'FontsST-GoogleSans',
+	#tag : 'GoogleSansFlex'
 }
+
+{ #category : 'accessing' }
+GoogleSansFonts class >> allFaces [
+	"All 12 embedded Google Sans faces across Google Sans Flex, Google Sans Code and Google Sans"
+
+	^ {
+		  GoogleSansFlexRegular.
+		  GoogleSansFlexBold.
+		  GoogleSansFlexItalic.
+		  GoogleSansFlexBoldItalic.
+		  GoogleSansCodeRegular.
+		  GoogleSansCodeBold.
+		  GoogleSansCodeItalic.
+		  GoogleSansCodeBoldItalic.
+		  GoogleSansRegular.
+		  GoogleSansBold.
+		  GoogleSansItalic.
+		  GoogleSansBoldItalic }
+]
+
+{ #category : 'accessing' }
+GoogleSansFonts class >> allFamilyNames [
+
+	^ #( 'Google Sans Flex' 'Google Sans Code' 'Google Sans' )
+]
 
 { #category : 'accessing' }
 GoogleSansFonts class >> codeFamilyName [
@@ -37,10 +73,54 @@ GoogleSansFonts class >> faces [
 		  GoogleSansCodeBoldItalic }
 ]
 
+{ #category : 'fonts' }
+GoogleSansFonts class >> googleSans [
+
+	^ self googleSans: 10
+]
+
+{ #category : 'fonts' }
+GoogleSansFonts class >> googleSans: aNumber [
+
+	^ GoogleSans font: aNumber
+]
+
+{ #category : 'fonts' }
+GoogleSansFonts class >> googleSansCode [
+
+	^ self googleSansCode: 10
+]
+
+{ #category : 'fonts' }
+GoogleSansFonts class >> googleSansCode: aNumber [
+
+	^ GoogleSansCodeFonts font: aNumber
+]
+
+{ #category : 'fonts' }
+GoogleSansFonts class >> googleSansFlex [
+
+	^ self googleSansFlex: 10
+]
+
+{ #category : 'fonts' }
+GoogleSansFonts class >> googleSansFlex: aNumber [
+
+	^ self font: aNumber
+]
+
+{ #category : 'installing' }
+GoogleSansFonts class >> installAll [
+	"Install all three Google Sans families into the FreeType font provider and answer whether all of them are there"
+
+	self sets do: [ :each | each install ].
+	^ self sets allSatisfy: [ :each | each isInstalled ]
+]
+
 { #category : 'accessing' }
 GoogleSansFonts class >> license [
 
-	^ 'SIL Open Font License 1.1 (Google Sans Flex, Google Sans Code and Noto fonts, with no Reserved Font Name)'
+	^ 'SIL Open Font License 1.1 (Google Sans Flex, Google Sans Code, Google Sans and Noto fonts, with no Reserved Font Name)'
 ]
 
 { #category : 'accessing' }
@@ -52,7 +132,24 @@ GoogleSansFonts class >> sampleCharacters [
 ]
 
 { #category : 'accessing' }
+GoogleSansFonts class >> sets [
+	"The three FontsFamilySet subclasses of FontsST-GoogleSans"
+
+	^ {
+		  GoogleSansFonts.
+		  GoogleSans.
+		  GoogleSansCodeFonts }
+]
+
+{ #category : 'accessing' }
 GoogleSansFonts class >> uiFamilyName [
 
 	^ 'Google Sans Flex'
+]
+
+{ #category : 'defaults' }
+GoogleSansFonts class >> useGoogleSansAsDefault [
+	"Make Google Sans the UI font and Google Sans Code the code font"
+
+	GoogleSans useAsDefault
 ]

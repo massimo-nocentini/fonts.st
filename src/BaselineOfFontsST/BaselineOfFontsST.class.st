@@ -2,7 +2,7 @@
 I load fonts.st, fonts that Pharo 12 to 15 embed and draw with FreeType, family by family:
 
 - group `Core`: `FontsST-Core`, the embedding of font files into the image (`FontsEmbeddedFace`) and the facade of a set of families (`FontsFamilySet`): install its faces, make them the standard fonts of the UI and the code font, restore Pharo's;
-- group `GoogleSans`: `Core` and `FontsST-GoogleSans`, `GoogleSansFonts`: Google Sans Flex and Google Sans Code with the glyphs of Noto fonts that they lack (Greek, Cyrillic, arrows, mathematical and technical symbols), a Modified Version under the SIL Open Font License 1.1 that keeps their names (the name table records the modification);
+- group `GoogleSans`: `Core` and `FontsST-GoogleSans`, `GoogleSansFonts`, `GoogleSans` and `GoogleSansCodeFonts`, each in its own tag (`GoogleSansFlex`, `GoogleSans`, `GoogleSansCode`): Google Sans Flex and Google Sans Code with the glyphs of Noto fonts that they lack (Greek, Cyrillic, arrows, mathematical and technical symbols), plus Google Sans (pure static instances with its full native glyph coverage), under the SIL Open Font License 1.1 that keeps their names (the name table records the modification);
 - group `Noto`: `Core` and `FontsST-Noto`, `NotoFonts` and the per-family sets (`NotoSansFonts`, `NotoSerifFonts`, `NotoSansMonoFonts`, `NotoSansDisplayFonts`, `NotoSansSymbolsFonts`), each in its own tag: static instances of Noto Sans, Noto Serif, Noto Sans Mono (with 10-degree slanted oblique italics), Noto Sans Display and Noto Sans Symbols with their full native glyph coverage, under the SIL Open Font License 1.1;
 - group `Tests`: `FontsST-Tests` (for `GoogleSans`);
 - group `NotoTests`: `FontsST-Noto-Tests` (for `Noto`);

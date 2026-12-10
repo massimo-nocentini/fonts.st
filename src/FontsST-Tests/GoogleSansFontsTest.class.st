@@ -76,10 +76,74 @@ GoogleSansFontsTest >> tearDown [
 GoogleSansFontsTest >> testAllSets [
 
 	self assert: (FontsFamilySet allSets includes: GoogleSansFonts).
+	self assert: (FontsFamilySet allSets includes: GoogleSans).
+	self assert: (FontsFamilySet allSets includes: GoogleSansCodeFonts).
 	self deny: (FontsFamilySet allSets includes: FontsFamilySet).
 	self assert: (FontsFamilySet named: 'Google Sans Flex') equals: GoogleSansFonts.
+	self assert: (FontsFamilySet named: 'Google Sans') equals: GoogleSans.
+	self assert: (FontsFamilySet named: 'Google Sans Code') equals: GoogleSansCodeFonts.
 	self assert: (FontsFamilySet named: 'No Such Family') isNil.
-	self assert: GoogleSansFonts familyNames equals: #( 'Google Sans Flex' 'Google Sans Code' )
+	self assert: GoogleSansFonts familyNames equals: #( 'Google Sans Flex' 'Google Sans Code' ).
+	self assert: GoogleSans familyNames equals: #( 'Google Sans' 'Google Sans Code' ).
+	self assert: GoogleSansCodeFonts familyNames equals: #( 'Google Sans Code' ).
+	self assert: GoogleSansFonts allFamilyNames equals: #( 'Google Sans Flex' 'Google Sans Code' 'Google Sans' )
+]
+
+{ #category : 'tests' }
+GoogleSansFontsTest >> testGoogleSansFamily [
+	"Google Sans has its four non-simulated faces, direct accessors, default switching and native sample glyphs"
+
+	self skipWithoutFreeType.
+	self assert: GoogleSansFonts installAll.
+	self assert: GoogleSansFonts allFaces size equals: 12.
+	GoogleSansFonts allFaces do: [ :each |
+		self assert: each isIntact.
+		self assert: each fontContents size equals: each fontSize ].
+	{
+		{ LogicalFont weightRegular. 0. 'Regular' }.
+		{ LogicalFont weightBold. 0. 'Bold' }.
+		{ LogicalFont weightRegular. LogicalFont slantItalic. 'Italic' }.
+		{ LogicalFont weightBold. LogicalFont slantItalic. 'Bold Italic' } } do: [ :each |
+		| font missing |
+		font := self fontFamily: 'Google Sans' weight: each first slant: each second.
+		self assert: (font isKindOf: FreeTypeFont).
+		self assert: font familyName equals: 'Google Sans'.
+		self assert: font face styleName equals: each third.
+		self deny: font isSimulatedStyle.
+		missing := (self formOf: (String with: self missingCharacter) font: font) bits.
+		self assert: (font face ffiGetCharIndex: self missingCharacter asInteger) = 0.
+		GoogleSans sampleCharacters do: [ :character |
+			| bits |
+			self deny: (font face ffiGetCharIndex: character asInteger) = 0.
+			bits := (self formOf: (String with: character) font: font) bits.
+			self deny: bits = missing.
+			self assert: (bits anySatisfy: [ :pixel | (pixel bitAnd: 16rFFFFFF) ~= 16rFFFFFF ]) ] ].
+
+	GoogleSansFonts useGoogleSansAsDefault.
+	self assert: GoogleSans isDefault.
+	self assert: FontsFamilySet inUse equals: GoogleSans.
+	self assert: StandardFonts defaultFont familyName equals: 'Google Sans'.
+	self assert: StandardFonts codeFont familyName equals: 'Google Sans Code'.
+
+	FontsFamilySet restorePharoDefaults.
+	GoogleSansCodeFonts useAsCodeFont.
+	self assert: StandardFonts codeFont familyName equals: 'Google Sans Code'.
+	self assert: StandardFonts defaultFont familyName equals: 'Source Sans Pro'.
+
+	{
+		{ GoogleSansFonts googleSans: 12. 'Google Sans'. 12. 'Regular' }.
+		{ GoogleSansFonts googleSansFlex: 12. 'Google Sans Flex'. 12. 'Regular' }.
+		{ GoogleSansFonts googleSansCode: 10. 'Google Sans Code'. 10. 'Regular' }.
+		{ GoogleSans boldFont: 12. 'Google Sans'. 12. 'Bold' }.
+		{ GoogleSans italicFont: 12. 'Google Sans'. 12. 'Italic' }.
+		{ GoogleSans boldItalicFont: 12. 'Google Sans'. 12. 'Bold Italic' } } do: [ :spec |
+		| font |
+		font := spec first.
+		self assert: font familyName equals: spec second.
+		self assert: font pointSize equals: spec third.
+		self assert: font realFont familyName equals: spec second.
+		self assert: font realFont face styleName equals: spec fourth.
+		self deny: font realFont isSimulatedStyle ]
 ]
 
 { #category : 'tests' }

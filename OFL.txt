@@ -1,5 +1,6 @@
 Copyright 2015 The Google Sans Flex Authors (https://github.com/googlefonts/googlesans-flex)
 Copyright 2025 The Google Sans Code Project Authors (github.com/googlefonts/googlesans-code)
+Copyright 2025 The Google Sans Project Authors (https://github.com/googlefonts/googlesans)
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/math)
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/symbols)
@@ -7,12 +8,13 @@ Copyright 2012 Google Inc. All Rights Reserved.
 Copyright 2015 Google Inc. All Rights Reserved.
 
 The fonts of src/FontsST-GoogleSans (built by tools/google-sans/build.py)
-are a Modified Version of Google Sans Flex, Google Sans Code, Noto Sans,
-Noto Sans Mono, Noto Sans Math, Noto Sans Symbols and Noto Sans Symbols 2,
-none of which declares a Reserved Font Name: static instances of Google
-Sans Flex and Google Sans Code, under their own family names, with glyphs
-of the Noto fonts added (their name tables say so: "with Noto glyphs added
-(fonts.st)").
+are a Modified Version of Google Sans Flex, Google Sans Code, Google Sans,
+Noto Sans, Noto Sans Mono, Noto Sans Math, Noto Sans Symbols and Noto Sans
+Symbols 2, none of which declares a Reserved Font Name: static instances of
+Google Sans Flex and Google Sans Code with glyphs of the Noto fonts added
+(their name tables say so: "with Noto glyphs added (fonts.st)"), plus pure
+static instances of Google Sans keeping its full native glyph coverage
+(their name tables record the static instantiation by fonts.st).
 
 The fonts of src/FontsST-Noto (built by tools/noto/build.py) are a Modified
 Version of Noto Sans, Noto Serif, Noto Sans Mono, Noto Sans Display and

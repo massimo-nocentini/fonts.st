@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
-"""build.py - build 8 static faces of Google Sans Flex and Google Sans Code, with Noto glyphs added
+"""build.py - build 12 static faces of Google Sans Flex, Google Sans Code and Google Sans
 
 Google Sans Flex and Google Sans Code, each with the glyphs that it lacks
 (Greek, Cyrillic, arrows, mathematical operators, technical and geometric
-symbols...) taken from Noto fonts.  All the sources are fonts of the SIL Open
-Font License 1.1, from the repository google/fonts at a fixed commit (SOURCES
-below, each with its SHA256), and so are the faces built: a Modified Version
-under the OFL.  Neither Google font declares a Reserved Font Name, so the
-faces keep their family names, Google Sans Flex and Google Sans Code, which
-identify them; the modification is recorded in the name table instead: the
-version string (nameID 5, "Version 5.000; with Noto glyphs added (fonts.st)"),
-the description (nameID 10), the unique identifier (nameID 3) and the
-copyright notices of every source used (nameID 0), next to the OFL fields
+symbols...) taken from Noto fonts, plus Google Sans (pure static instances at
+opsz 18, GRAD 0, wght 400 and 700, keeping its full native glyph coverage).
+All the sources are fonts of the SIL Open Font License 1.1, from the repository
+google/fonts at a fixed commit (SOURCES below, each with its SHA256), and so
+are the faces built: a Modified Version under the OFL.  None of the Google
+fonts declares a Reserved Font Name, so the faces keep their family names
+(Google Sans Flex, Google Sans Code and Google Sans), which identify them; the
+modification is recorded in the name table instead: the version string
+(nameID 5), the description (nameID 10), the unique identifier (nameID 3) and
+the copyright notices of every source used (nameID 0), next to the OFL fields
 (nameID 13, 14).
 
     python3 -I tools/google-sans/build.py --downloads DIR --out DIR [--check | --write-sums]
@@ -19,7 +20,7 @@ copyright notices of every source used (nameID 0), next to the OFL fields
 --downloads  where the sources go, each into a directory of its own (DIR/<key>),
              downloaded when missing, always checked against its SHA256 before
              it is read; nothing of them is ever run
---out        where the 8 TTF files go (GoogleSansFlex-Regular.ttf ...)
+--out        where the 12 TTF files go (GoogleSansFlex-Regular.ttf ...)
 --check      exit 1 unless the files built are those of tools/google-sans/SHA256SUMS
 --write-sums write tools/google-sans/SHA256SUMS from the files built
 
@@ -29,9 +30,13 @@ The faces:
                      opsz 12 (its optical size for text of 10 to 12 points,
                      those of Pharo's UI; the font's default is 18), wdth 100,
                      ROND 0, wght 400 or 700, slnt 0 or -10 (its italic named
-                     instances are slnt -10: an oblique)
+                     instances are slnt -10: an oblique), with Noto glyphs added
     Google Sans Code Regular, Bold from GoogleSansCode[wght].ttf, Italic, Bold
-                     Italic from GoogleSansCode-Italic[wght].ttf, wght 400 or 700
+                     Italic from GoogleSansCode-Italic[wght].ttf, wght 400 or 700,
+                     with Noto glyphs added
+    Google Sans      Regular, Bold from GoogleSans[GRAD,opsz,wght].ttf, Italic,
+                     Bold Italic from GoogleSans-Italic[GRAD,opsz,wght].ttf, at
+                     opsz 18, GRAD 0, wght 400 or 700, keeping full native glyphs
 
 The glyphs added: every code point of TARGETS that the Google font lacks, from
 the first source of its list that has it (Google Sans Flex: Noto Sans, Noto
@@ -86,6 +91,10 @@ SOURCES = {
              'c9649573afcd966f61096b1e9c3c3115e7b54315ca2adf9839c6f8b17d5f8e1f', 126224),
     'code-italic': ('ofl/googlesanscode/GoogleSansCode-Italic[wght].ttf',
                     'bdf116292f27aca16e2aefb5534042a25f244d3a9187a521ce97fc2117a4a844', 132968),
+    'sans': ('ofl/googlesans/GoogleSans[GRAD,opsz,wght].ttf',
+             'd0a87d835a944b8b40d0e82a5651bb59ab97b936a2aeed5946eb57e7b2a3a90a', 4974940),
+    'sans-italic': ('ofl/googlesans/GoogleSans-Italic[GRAD,opsz,wght].ttf',
+                    'b6662abd2131cad1b248750149a7f2b644f871ebcc9af7fe4cd1135cd290b6d1', 5079424),
     'noto-sans': ('ofl/notosans/NotoSans[wdth,wght].ttf',
                   'bfb7bb691513f12e734dc346c03a03f784912432d7e3fa8e56efcf906fe86b3d', 2049096),
     'noto-mono': ('ofl/notosansmono/NotoSansMono[wdth,wght].ttf',
@@ -102,6 +111,7 @@ SOURCES = {
 COPYRIGHT = {
     'flex': 'Copyright 2015 The Google Sans Flex Authors (https://github.com/googlefonts/googlesans-flex)',
     'code': 'Copyright 2025 The Google Sans Code Project Authors (github.com/googlefonts/googlesans-code)',
+    'sans': 'Copyright 2025 The Google Sans Project Authors (https://github.com/googlefonts/googlesans)',
     'noto-sans': 'Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)',
     'noto-mono': 'Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)',
     'noto-math': 'Copyright 2022 The Noto Project Authors (https://github.com/notofonts/math)',
@@ -125,7 +135,13 @@ FACES = [
     ('Google Sans Code', 'Bold', 'code', {'wght': 700}, True, False),
     ('Google Sans Code', 'Italic', 'code-italic', {'wght': 400}, False, True),
     ('Google Sans Code', 'Bold Italic', 'code-italic', {'wght': 700}, True, True),
+    ('Google Sans', 'Regular', 'sans', {'opsz': 18, 'GRAD': 0, 'wght': 400}, False, False),
+    ('Google Sans', 'Bold', 'sans', {'opsz': 18, 'GRAD': 0, 'wght': 700}, True, False),
+    ('Google Sans', 'Italic', 'sans-italic', {'opsz': 18, 'GRAD': 0, 'wght': 400}, False, True),
+    ('Google Sans', 'Bold Italic', 'sans-italic', {'opsz': 18, 'GRAD': 0, 'wght': 700}, True, True),
 ]
+
+MUST_SANS = 'AaBbHhMmZz019λ→←↑↓≤≥≠≈∞∑∏√∫±×÷·•…–—‘’“”«»αβγΩΑΒΓЖжЯя✓■□€£¥©®™'
 
 UI_SOURCES = ['noto-sans', 'noto-symbols', 'noto-math', 'noto-symbols2']
 CODE_SOURCES = ['noto-mono', 'noto-symbols', 'noto-math', 'noto-symbols2']
@@ -333,6 +349,13 @@ def build_face(paths, family, style, base_key, axes, bold, italic, log):
     base = instance(paths[base_key], axes)
     # (the dates of the source: the same bytes at every build)
     base.recalcTimestamp = False
+    if family == 'Google Sans':
+        for tag in ('hdmx', 'LTSH', 'VDMX', 'DSIG', 'STAT', 'fvar', 'gvar', 'avar', 'HVAR', 'MVAR', 'cvar'):
+            if tag in base:
+                del base[tag]
+        set_static_names(base, family, style, axes, bold, italic)
+        log.append('%s %s: static instance %s %s' % (family, style, base_key, axes))
+        return base, {}
     code = family == 'Google Sans Code'
     cap, stem = h_metrics(base)
     # (the extent of the glyphs of the font, its accented capitals say: OS/2's usWin*, which clip on Windows)
@@ -441,6 +464,55 @@ def build_face(paths, family, style, base_key, axes, bold, italic, log):
     return base, added
 
 
+def set_static_names(font, family, style, axes, bold, italic):
+    original = font['name']
+    def old(name_id):
+        return original.getDebugName(name_id) or ''
+    version = old(5).split(';')[0].replace('Version ', '').strip()
+    ps_family = family.replace(' ', '')
+    ps_style = style.replace(' ', '')
+    full = family + ('' if style == 'Regular' else ' ' + style)
+    axes_text = ', '.join('%s %s' % (k, v) for k, v in axes.items())
+    copyright_lines = [old(0), COPYRIGHT['sans']]
+    names = {
+        0: ' '.join(dict.fromkeys(line for line in copyright_lines if line)),
+        1: family,
+        2: style,
+        3: '%s;fonts.st;%s-%s' % (version, ps_family, ps_style),
+        4: full,
+        5: 'Version %s; static instance (fonts.st)' % version,
+        6: '%s-%s' % (ps_family, ps_style),
+        7: old(7),
+        9: old(9),
+        10: ('Modified Version of %s %s (static instance at %s) '
+             'by fonts.st for Pharo (tools/google-sans/build.py), under the SIL Open Font License 1.1. '
+             '%s declares no Reserved Font Name.') % (family, version, axes_text, family),
+        13: 'This Font Software is licensed under the SIL Open Font License, Version 1.1. '
+            'This license is available with a FAQ at: https://openfontlicense.org',
+        14: 'https://openfontlicense.org',
+    }
+    original.names = []
+    for name_id, text in sorted(names.items()):
+        if text:
+            original.setName(text, name_id, 3, 1, 0x409)
+    os2 = font['OS/2']
+    os2.usWeightClass = 700 if bold else 400
+    selection = os2.fsSelection & ~(0x01 | 0x20 | 0x40 | 0x200)
+    selection |= (0x01 if italic else 0) | (0x20 if bold else 0)
+    if not bold and not italic:
+        selection |= 0x40
+    os2.fsSelection = selection
+    font['head'].macStyle = (1 if bold else 0) | (2 if italic else 0)
+    if not italic:
+        font['post'].italicAngle = 0.0
+        font['hhea'].caretSlopeRise, font['hhea'].caretSlopeRun = 1, 0
+    font['post'].isFixedPitch = 0
+    os2.recalcAvgCharWidth(font)
+    os2.recalcUnicodeRanges(font)
+    if hasattr(os2, 'recalcCodePageRanges'):
+        os2.recalcCodePageRanges(font)
+
+
 def set_names(font, family, style, base_key, axes, bold, italic, used):
     original = font['name']
     def old(name_id):
@@ -505,7 +577,8 @@ def check(path, family, style, added):
     font = TTFont(path)
     problems = []
     cmap = font.getBestCmap()
-    for c in MUST:
+    required = MUST_SANS if family == 'Google Sans' else MUST
+    for c in required:
         if ord(c) not in cmap:
             problems.append('no glyph for U+%04X %s' % (ord(c), c))
     for cp in added:
@@ -515,7 +588,8 @@ def check(path, family, style, added):
         problems.append('%d glyphs' % len(font.getGlyphOrder()))
     if font['name'].getDebugName(1) != family or font['name'].getDebugName(2) != style:
         problems.append('names %r %r' % (font['name'].getDebugName(1), font['name'].getDebugName(2)))
-    if 'Noto glyphs added' not in (font['name'].getDebugName(5) or ''):
+    marker = '(fonts.st)' if family == 'Google Sans' else 'Noto glyphs added'
+    if marker not in (font['name'].getDebugName(5) or ''):
         problems.append('the version string does not record the modification')
     if family == 'Google Sans Code':
         widths = {font['hmtx'][name][0] for cp, name in cmap.items()}
