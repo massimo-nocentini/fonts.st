@@ -111,9 +111,15 @@ GoogleSansFonts class >> googleSansFlex: aNumber [
 
 { #category : 'installing' }
 GoogleSansFonts class >> installAll [
-	"Install all three Google Sans families into the FreeType font provider and answer whether all of them are there"
+	"Install all three Google Sans families into the FreeType font provider in one pass and answer whether all of them are there"
 
-	self sets do: [ :each | each install ].
+	self isFreeTypeAvailable ifFalse: [ ^ false ].
+	FreeTypeFontProvider current updateEmbeddedFreeTypeFonts.
+	self allFaces do: [ :each | each shareContents ].
+	(self allFaces allSatisfy: [ :each | each freeTypeFace notNil ]) ifFalse: [
+		Smalltalk garbageCollect.
+		Smalltalk garbageCollect.
+		self allFaces do: [ :each | each keepFreeTypeFace ] ].
 	^ self sets allSatisfy: [ :each | each isInstalled ]
 ]
 

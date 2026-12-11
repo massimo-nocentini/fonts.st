@@ -42,6 +42,13 @@ NotoFontsTest >> missingCharacter [
 ]
 
 { #category : 'running' }
+NotoFontsTest >> defaultTimeLimit [
+	"Pure-Smalltalk GZip decompression and SHA256 over the 18 Noto faces can exceed the 10 s default watchdog"
+
+	^ 60 seconds
+]
+
+{ #category : 'running' }
 NotoFontsTest >> setUp [
 
 	super setUp.

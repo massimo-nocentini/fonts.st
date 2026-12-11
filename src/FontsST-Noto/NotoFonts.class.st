@@ -58,9 +58,15 @@ NotoFonts class >> familyNames [
 
 { #category : 'installing' }
 NotoFonts class >> install [
-	"Install all five Noto families into the FreeType font provider and answer whether all of them are there"
+	"Install all five Noto families into the FreeType font provider in one pass and answer whether all of them are there"
 
-	self sets do: [ :each | each install ].
+	NotoSansFonts isFreeTypeAvailable ifFalse: [ ^ false ].
+	FreeTypeFontProvider current updateEmbeddedFreeTypeFonts.
+	self faces do: [ :each | each shareContents ].
+	(self faces allSatisfy: [ :each | each freeTypeFace notNil ]) ifFalse: [
+		Smalltalk garbageCollect.
+		Smalltalk garbageCollect.
+		self faces do: [ :each | each keepFreeTypeFace ] ].
 	^ self isInstalled
 ]
 

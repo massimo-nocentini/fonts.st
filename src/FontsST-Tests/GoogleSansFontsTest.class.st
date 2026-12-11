@@ -52,6 +52,13 @@ GoogleSansFontsTest >> missingCharacter [
 ]
 
 { #category : 'running' }
+GoogleSansFontsTest >> defaultTimeLimit [
+	"Pure-Smalltalk GZip decompression and SHA256 over the 2.4 MB Google Sans faces can exceed the 10 s default watchdog"
+
+	^ 60 seconds
+]
+
+{ #category : 'running' }
 GoogleSansFontsTest >> setUp [
 
 	super setUp.
@@ -90,15 +97,29 @@ GoogleSansFontsTest >> testAllSets [
 ]
 
 { #category : 'tests' }
-GoogleSansFontsTest >> testGoogleSansFamily [
-	"Google Sans has its four non-simulated faces, direct accessors, default switching and native sample glyphs"
+GoogleSansFontsTest >> testGoogleSansEmbeddedFiles [
+	"The four Google Sans faces decompress into their files, whose size and SHA256 they know"
+
+	| googleSansFaces |
+	self assert: GoogleSansFonts allFaces size equals: 12.
+	googleSansFaces := {
+		                   GoogleSansRegular.
+		                   GoogleSansBold.
+		                   GoogleSansItalic.
+		                   GoogleSansBoldItalic }.
+	googleSansFaces do: [ :each |
+		self assert: (each inheritsFrom: FontsEmbeddedFace).
+		self assert: each isIntact.
+		self assert: each fontContents size equals: each fontSize.
+		self assert: (each originalFileName endsWith: '.ttf') ]
+]
+
+{ #category : 'tests' }
+GoogleSansFontsTest >> testGoogleSansFacesAndGlyphs [
+	"Google Sans has its four non-simulated faces and draws its native sample characters"
 
 	self skipWithoutFreeType.
 	self assert: GoogleSansFonts installAll.
-	self assert: GoogleSansFonts allFaces size equals: 12.
-	GoogleSansFonts allFaces do: [ :each |
-		self assert: each isIntact.
-		self assert: each fontContents size equals: each fontSize ].
 	{
 		{ LogicalFont weightRegular. 0. 'Regular' }.
 		{ LogicalFont weightBold. 0. 'Bold' }.
@@ -117,8 +138,14 @@ GoogleSansFontsTest >> testGoogleSansFamily [
 			self deny: (font face ffiGetCharIndex: character asInteger) = 0.
 			bits := (self formOf: (String with: character) font: font) bits.
 			self deny: bits = missing.
-			self assert: (bits anySatisfy: [ :pixel | (pixel bitAnd: 16rFFFFFF) ~= 16rFFFFFF ]) ] ].
+			self assert: (bits anySatisfy: [ :pixel | (pixel bitAnd: 16rFFFFFF) ~= 16rFFFFFF ]) ] ]
+]
 
+{ #category : 'tests' }
+GoogleSansFontsTest >> testGoogleSansUseAsDefaultAndAccessors [
+	"Google Sans and Google Sans Code default switching and direct LogicalFont accessors"
+
+	self skipWithoutFreeType.
 	GoogleSansFonts useGoogleSansAsDefault.
 	self assert: GoogleSans isDefault.
 	self assert: FontsFamilySet inUse equals: GoogleSans.

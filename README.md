@@ -182,7 +182,7 @@ advances for the code fonts, and no added glyph beyond the extent of the font.
   `FontsFamilySet named: 'Google Sans Flex'`.  All of it
   needs FreeType: without it (a VM without FreeType, or bitmap fonts),
   `useAsDefault` signals an error.
-- `GoogleSansFontsTest` (`FontsST-Tests`, 12 tests): the files are intact, all three
+- `GoogleSansFontsTest` (`FontsST-Tests`, 14 tests): the files are intact, all three
   families (Google Sans Flex, Google Sans Code and Google Sans) are there with their
   four faces (none simulated), the provider shares their bytes, the standard fonts
   and direct font accessors work, the code font is monospaced, and the native and
