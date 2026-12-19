@@ -41,7 +41,22 @@ NotoFonts notoSansDisplay: 14.
 NotoFonts notoSansSymbols: 12.
 ```
 
-`load: 'All'` loads both `GoogleSans` and `Noto` with their test suites (`FontsST-Tests` and `FontsST-Noto-Tests`). `repository: 'tonel:///path/to/fonts.st/src'` loads a local clone.  (The
+`load: 'Cantarell'` loads Cantarell (`FontsST-Cantarell`):
+
+```smalltalk
+Metacello new
+	baseline: 'FontsST';
+	repository: 'github://massimo-nocentini/fonts.st:master/src';
+	load: 'Cantarell'.
+
+CantarellFonts install.                "install Cantarell into FreeType"
+CantarellFonts useAsDefault.           "UI in Cantarell, code in Source Code Pro"
+CantarellFonts useAsUIFont.            "UI in Cantarell, keeping the current code font"
+CantarellFonts useAsWindowTitleFont.
+CantarellFonts cantarell: 12.          "direct LogicalFont of Cantarell 12 pt"
+```
+
+`load: 'All'` loads `GoogleSans`, `Noto` and `Cantarell` with their test suites (`FontsST-Tests`, `FontsST-Noto-Tests` and `FontsST-Cantarell-Tests`). `repository: 'tonel:///path/to/fonts.st/src'` loads a local clone.  (The
 baseline is `BaselineOfFontsST`, and the packages `FontsST-*`: Pharo 15 has a
 `BaselineOfFonts` and packages `Fonts-*` of its own.)
 
@@ -51,6 +66,7 @@ baseline is `BaselineOfFontsST`, and the packages `FontsST-*`: Pharo 15 has a
 |:---|:---|:---|:---|:---|
 | `GoogleSansFonts`, `GoogleSans`, `GoogleSansCodeFonts` (group `GoogleSans`, package `FontsST-GoogleSans` with one tag per family) | Google Sans Flex (UI), Google Sans (UI), Google Sans Code (code) | Regular, Bold, Italic, Bold Italic of each (12 faces) | Google Sans Flex and Google Sans Code (with Noto glyphs added), plus Google Sans (pure static instances at opsz 18, GRAD 0, wght 400/700, keeping full native glyph coverage) | SIL Open Font License 1.1 ([OFL.txt](OFL.txt)) |
 | `NotoFonts` / `NotoSansFonts`, `NotoSerifFonts`, `NotoSansMonoFonts`, `NotoSansDisplayFonts`, `NotoSansSymbolsFonts` (group `Noto`, package `FontsST-Noto` with one tag per family) | Noto Sans, Noto Serif, Noto Sans Mono, Noto Sans Display, Noto Sans Symbols | Regular, Bold, Italic, Bold Italic of Noto Sans, Noto Serif, Noto Sans Mono (10° slanted oblique italic) and Noto Sans Display; Regular and Bold of Noto Sans Symbols (18 faces) | Variable TTFs of Noto Sans, Noto Serif, Noto Sans Mono, Noto Sans Display and Noto Sans Symbols from google/fonts, keeping their full native glyph coverage | SIL Open Font License 1.1 ([OFL.txt](OFL.txt)) |
+| `CantarellFonts` (group `Cantarell`, package `FontsST-Cantarell`) | Cantarell (UI, paired with Pharo's embedded Source Code Pro for code) | Regular, Bold, Italic, Bold Italic (4 faces) | Unmodified static TTFs of Cantarell Version 1.004 from google/fonts (`ofl/cantarell/`), keeping their full native Latin, Latin Extended and punctuation/currency coverage | SIL Open Font License 1.1 ([OFL.txt](OFL.txt)) |
 
 ### Google Sans Flex and Google Sans Code, with Noto glyphs
 
@@ -138,11 +154,25 @@ so the static faces keep their family names and record the static instantiation
 tables (`nameID` 3, 5, 10) alongside the original copyright, trademark and OFL
 fields.
 
+### Cantarell
+
+Package `FontsST-Cantarell` (group `Cantarell`) embeds the four unmodified
+static TTF faces of **Cantarell** (Regular, Bold, Italic and Bold Italic,
+Version 1.004) from the same pinned `google/fonts` commit (`ofl/cantarell/`),
+preserving their full native Latin, Latin Extended and punctuation/currency
+glyph coverage (391 glyphs per face, ~181 KB uncompressed total).  Cantarell is
+paired with Pharo's embedded `Source Code Pro` for `useAsDefault` so group
+`Cantarell` works standalone without requiring `GoogleSans` or `Noto`, and also
+provides `CantarellFonts useAsUIFont` to switch only the UI fonts while keeping
+whichever code font is currently active.  Cantarell is licensed under the SIL
+Open Font License 1.1 with no Reserved Font Name.
+
 ## Building the fonts again
 
 The fonts are not in the repository as files: the classes of
-`src/FontsST-GoogleSans` and `src/FontsST-Noto` hold them, gzipped and in Base64,
-generated from the files that each `build.py` writes.
+`src/FontsST-GoogleSans`, `src/FontsST-Noto` and `src/FontsST-Cantarell` hold
+them, gzipped and in Base64, generated from the files that each `build.py`
+writes.
 
 ```sh
 tools/google-sans/regenerate.sh /some/work/dir                # build, check SHA256SUMS, write the classes
@@ -150,6 +180,9 @@ tools/google-sans/regenerate.sh /some/work/dir --write-sums   # after a change o
 
 tools/noto/regenerate.sh /some/work/dir                       # build, check SHA256SUMS, write the classes
 tools/noto/regenerate.sh /some/work/dir --write-sums          # after a change of build.py
+
+tools/cantarell/regenerate.sh /some/work/dir                  # verify, check SHA256SUMS, write the classes
+tools/cantarell/regenerate.sh /some/work/dir --write-sums     # after a change of build.py
 ```
 
 `build.py` downloads its sources from google/fonts at a fixed commit, each
@@ -191,6 +224,11 @@ advances for the code fonts, and no added glyph beyond the extent of the font.
   all five families have their non-simulated styles, the direct font accessors
   and standard font setters work, Noto Sans Mono is monospaced across all four
   styles, and native sample glyphs render cleanly.
+- `CantarellFontsTest` (`FontsST-Cantarell-Tests`, 10 tests): all 4 embedded
+  files are intact, Cantarell has its four non-simulated styles, the provider
+  shares their bytes, the direct font accessors and standard/UI/window-title
+  font setters work, and native Latin, accented Latin and punctuation/currency
+  glyphs render cleanly.
 
 ## Adding a family
 
@@ -209,7 +247,9 @@ advances for the code fonts, and no added glyph beyond the extent of the font.
 The Smalltalk code and the tools: MIT ([LICENSE](LICENSE)).  The fonts, the
 classes that embed them included: SIL Open Font License 1.1
 ([OFL.txt](OFL.txt)), with the copyright notices of Google Sans Flex, Google
-Sans Code and the Noto fonts (including Noto Sans Display).  “Google”, “Google
-Sans”, “Google Sans Code” and “Noto” are trademarks of Google LLC (the trademark
-notices of the fonts, nameID 7, are kept); the faces here are modified by
-fonts.st, not by Google, and their name tables say so.
+Sans Code, the Noto fonts (including Noto Sans Display) and Cantarell.
+“Google”, “Google Sans”, “Google Sans Code” and “Noto” are trademarks of Google
+LLC (the trademark notices of the fonts, nameID 7, are kept); the Google Sans
+and Noto faces here are modified by fonts.st, not by Google, and their name
+tables say so.  The Cantarell faces are unmodified upstream OFL 1.1 static
+files.
