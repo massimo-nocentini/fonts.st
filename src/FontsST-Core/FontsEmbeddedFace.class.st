@@ -111,10 +111,17 @@ FontsEmbeddedFace class >> register [
 
 { #category : 'registering' }
 FontsEmbeddedFace class >> shareContents [
-	"Make the files that the FreeType font provider has of me hold my bytes (fontContents), not a copy of them, when they are the same: the image then holds them once"
+	"Make the files that the FreeType font provider has of me (and my kept FreeTypeFace, if already built from identical bytes) hold one shared ByteArray (fontContents), so that the image holds my bytes once"
 
 	| bytes |
 	bytes := self fontContents.
+	freeTypeFace ifNotNil: [
+		([ (freeTypeFace instVarNamed: #fileContentsExternalMemory) instVarNamed: #bytes ]
+			on: Error
+			do: [ :error | error return: nil ]) ifNotNil: [ :faceBytes |
+			(faceBytes ~~ bytes and: [ faceBytes = bytes ]) ifTrue: [
+				contents := faceBytes.
+				bytes := faceBytes ] ] ].
 	self embeddedFileInfos do: [ :info |
 		(info fileContents ~~ bytes and: [ info fileContents = bytes ]) ifTrue: [ info fileContents: bytes ] ]
 ]

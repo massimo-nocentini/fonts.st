@@ -60,7 +60,7 @@ NotoFonts class >> familyNames [
 NotoFonts class >> install [
 	"Install all five Noto families into the FreeType font provider in one pass and answer whether all of them are there"
 
-	NotoSansFonts isFreeTypeAvailable ifFalse: [ ^ false ].
+	self isFreeTypeAvailable ifFalse: [ ^ false ].
 	FreeTypeFontProvider current updateEmbeddedFreeTypeFonts.
 	self faces do: [ :each | each shareContents ].
 	(self faces allSatisfy: [ :each | each freeTypeFace notNil ]) ifFalse: [
@@ -68,6 +68,20 @@ NotoFonts class >> install [
 		Smalltalk garbageCollect.
 		self faces do: [ :each | each keepFreeTypeFace ] ].
 	^ self isInstalled
+]
+
+{ #category : 'testing' }
+NotoFonts class >> isDefault [
+	"Whether Noto Sans (UI) and Noto Sans Mono (code) are the standard fonts"
+
+	^ NotoSansFonts isDefault
+]
+
+{ #category : 'testing' }
+NotoFonts class >> isFreeTypeAvailable [
+	"Whether FreeType draws the fonts of the image"
+
+	^ NotoSansFonts isFreeTypeAvailable
 ]
 
 { #category : 'testing' }

@@ -7,6 +7,11 @@ Copyright 2022 The Noto Project Authors (https://github.com/notofonts/symbols)
 Copyright 2012 Google Inc. All Rights Reserved.
 Copyright 2015 Google Inc. All Rights Reserved.
 Copyright 2009 The Cantarell Project Authors (https://github.com/davelab6/cantarell)
+Copyright 2024 The Red Hat Project Authors (https://github.com/RedHatOfficial/RedHatFont)
+Copyright 2020 The Arimo Project Authors (https://github.com/googlefonts/arimo)
+Copyright 2026 The Arimo Project Authors (https://github.com/googlefonts/arimo)
+Copyright 2026 The Tinos Project Authors (https://github.com/googlefonts/tinos)
+Copyright 2026 The Cousine Project Authors (https://github.com/googlefonts/cousine)
 
 The fonts of src/FontsST-GoogleSans (built by tools/google-sans/build.py)
 are a Modified Version of Google Sans Flex, Google Sans Code, Google Sans,
@@ -29,6 +34,24 @@ The fonts of src/FontsST-Cantarell (staged by tools/cantarell/build.py) are
 the unmodified Original Version static TTF faces of Cantarell (Regular, Bold,
 Italic, Bold Italic, Version 1.004) from google/fonts, which declares no
 Reserved Font Name.
+
+The fonts of src/FontsST-RedHat (built by tools/redhat/build.py) are a
+Modified Version of Red Hat Text, Red Hat Display and Red Hat Mono, none of
+which declares a Reserved Font Name: static instances of those variable fonts
+at wght 400 and 700, under their own family names, keeping their full native
+glyph coverage (their name tables record the static instantiation by
+fonts.st).
+
+The fonts of src/FontsST-Croscore (built and staged by tools/croscore/build.py)
+comprise a Modified Version of Arimo (static instances at wght 400 and 700,
+recording the static instantiation by fonts.st in their name tables) together
+with the unmodified Original Version static TTF faces of Tinos (Version 1.340)
+and Cousine (Version 1.241) from google/fonts, none of which declares a
+Reserved Font Name.
+
+(Note: the Luxi faces of src/FontsST-Luxi are not OFL fonts; they are the
+unmodified static TTFs of Luxi Sans, Luxi Serif and Luxi Mono distributed
+under the Bigelow & Holmes Inc. and URW++ GmbH license in COPYRIGHT-Luxi.txt.)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
